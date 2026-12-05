@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
+  <defs>
+    <linearGradient id="dodgeMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#d4d8dc"/>
+      <stop offset="100%" stop-color="#9aa2aa"/>
+    </linearGradient>
+    <linearGradient id="dodgeRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff2e2e"/>
+      <stop offset="100%" stop-color="#b80000"/>
+    </linearGradient>
+  </defs>
+  <!-- Bold italicized DODGE wordmark -->
+  <g fill="url(#dodgeMetal)">
+    <!-- D -->
+    <path d="M18 22 H54 C68 22 76 30 73 45 C70 60 60 68 45 68 H10 L18 22 Z M30 33 L25 57 H43 C51 57 57 53 59 45 C61 37 56 33 48 33 H30 Z"/>
+    <!-- O -->
+    <path d="M106 21 C124 21 134 31 131 45 C128 59 116 69 98 69 C80 69 71 59 74 45 C77 31 88 21 106 21 Z M104 32 C95 32 89 37 88 45 C86 53 91 58 100 58 C109 58 115 53 117 45 C118 37 113 32 104 32 Z"/>
+    <!-- D -->
+    <path d="M141 22 H177 C191 22 199 30 196 45 C193 60 183 68 168 68 H133 L141 22 Z M153 33 L148 57 H166 C174 57 180 53 182 45 C184 37 179 33 171 33 H153 Z"/>
+    <!-- G -->
+    <path d="M232 21 C246 21 254 27 255 37 L241 39 C240 34 236 32 229 32 C219 32 213 37 211 45 C210 53 215 58 225 58 C231 58 236 56 239 52 L240 49 H225 L227 40 H255 L250 68 H240 L240 62 C235 67 228 69 220 69 C203 69 194 59 197 45 C200 31 213 21 232 21 Z"/>
+    <!-- E -->
+    <path d="M266 22 H307 L305 33 H278 L276 40 H300 L298 50 H274 L272 57 H301 L299 68 H258 L266 22 Z"/>
+  </g>
+  <!-- Iconic Dodge twin red hash stripes -->
+  <polygon points="323,22 334,22 315,68 304,68" fill="url(#dodgeRed)"/>
+  <polygon points="341,22 352,22 333,68 322,68" fill="url(#dodgeRed)"/>
+</svg>

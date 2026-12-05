@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFS: Most Wanted — Safehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="garage-door-closed">
+  <!-- Fullscreen Garage Background -->
+  <div class="garage-bg" aria-hidden="true"></div>
+  <div class="mw-vignette" aria-hidden="true"></div>
+
+  <!-- 3D Three.js Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- =========================================================
+       1. TOP-LEFT: BRAND & VEHICLE SELECTOR (NFS:MW 2005)
+       ========================================================= -->
+  <nav class="mw-brand-selector" id="brand-selector" aria-label="Selector de vehículo">
+    <div class="brand-nav-row">
+      <button type="button" class="brand-arrow" id="prev-car-btn" aria-label="Auto anterior" title="Auto anterior (←)">
+        <svg viewBox="0 0 28 24" width="24" height="20" aria-hidden="true">
+          <polygon points="15,2 4,12 15,22 10,22 0,12 10,2" fill="#e5a92e"/>
+          <polygon points="26,2 15,12 26,22 21,22 11,12 21,2" fill="#9a8d76"/>
+        </svg>
+      </button>
+
+      <div class="brand-frame" id="brand-frame">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+        <img id="brand-logo-img" src="assets/logos/bmw.png" alt="BMW" />
+        <span id="brand-logo-name">BMW</span>
+      </div>
+
+      <button type="button" class="brand-arrow" id="next-car-btn" aria-label="Siguiente auto" title="Siguiente auto (→)">
+        <svg viewBox="0 0 28 24" width="24" height="20" aria-hidden="true">
+          <polygon points="2,2 13,12 2,22 7,22 17,12 7,2" fill="#9a8d76"/>
+          <polygon points="13,2 24,12 13,22 18,22 28,12 18,2" fill="#e5a92e"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="brand-counter-strip">
+      <span class="brand-counter-num" id="car-index">01 / 06</span>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       2. TOP-CENTER: AUDIO BAR + CAR MODEL TITLE + FACTORY SPECS
+       ========================================================= -->
+  <header class="mw-top-center">
+    <div class="audio-bar" id="audio-bar">
+      <div class="eq-wing eq-left" aria-hidden="true">
+        <span style="--h:0.25; --d:0.55s"></span>
+        <span style="--h:0.55; --d:0.42s"></span>
+        <span style="--h:0.85; --d:0.36s"></span>
+        <span style="--h:0.45; --d:0.48s"></span>
+        <span style="--h:1.00; --d:0.32s"></span>
+        <span style="--h:0.65; --d:0.44s"></span>
+        <span style="--h:0.80; --d:0.38s"></span>
+      </div>
+
+      <button type="button" id="nfs-audio-btn" class="nfs-audio-toggle" aria-pressed="false" title="Activar / Pausar música (clic derecho cambia pista)">
+        <span class="eq-bars" id="eq-bars" aria-hidden="true">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </span>
+        <span id="audio-btn-text">AUDIO OFF</span>
+      </button>
+
+      <button type="button" id="nfs-next-track" class="nfs-track-next" title="Cambiar pista de música" aria-label="Siguiente canción">&raquo;</button>
+
+      <div class="eq-wing eq-right" aria-hidden="true">
+        <span style="--h:0.80; --d:0.38s"></span>
+        <span style="--h:0.65; --d:0.44s"></span>
+        <span style="--h:1.00; --d:0.32s"></span>
+        <span style="--h:0.45; --d:0.48s"></span>
+        <span style="--h:0.85; --d:0.36s"></span>
+        <span style="--h:0.55; --d:0.42s"></span>
+        <span style="--h:0.25; --d:0.55s"></span>
+      </div>
+    </div>
+
+    <h1 class="mw-car-title" id="car-name">BMW M3 GTR</h1>
+    <div class="mw-car-specs" id="car-specs-line">4.0L V8 P60B40 &bull; 493 HP &bull; 500 Nm &bull; RWD &bull; 3.4 s</div>
+  </header>
+
+  <!-- =========================================================
+       3. TOP-RIGHT: PERFORMANCE BARS & HEAT LEVEL GAUGE
+       ========================================================= -->
+  <aside class="mw-top-right hud-panel" aria-live="polite">
+    <div class="mw-stats-stack">
+      <div class="mw-stat-row">
+        <span class="mw-stat-label">TOP SPEED</span>
+        <div class="mw-stat-track">
+          <div class="mw-stat-fill" id="bar-speed" style="width: 80%"></div>
+          <div class="mw-stat-grid"></div>
+        </div>
+      </div>
+
+      <div class="mw-stat-row">
+        <span class="mw-stat-label">ACCELERATION</span>
+        <div class="mw-stat-track">
+          <div class="mw-stat-fill" id="bar-accel" style="width: 80%"></div>
+          <div class="mw-stat-grid"></div>
+        </div>
+      </div>
+
+      <div class="mw-stat-row">
+        <span class="mw-stat-label">HANDLING</span>
+        <div class="mw-stat-track">
+          <div class="mw-stat-fill" id="bar-handling" style="width: 100%"></div>
+          <div class="mw-stat-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iconic Most Wanted Heat Level Flame Gauge -->
+    <div class="heat-widget" aria-label="Nivel de búsqueda Heat Level">
+      <div class="heat-ring">
+        <svg viewBox="0 0 88 88" width="76" height="76" aria-hidden="true">
+          <defs>
+            <radialGradient id="flameGlow" cx="50%" cy="60%" r="55%">
+              <stop offset="0%" stop-color="#fff2a8"/>
+              <stop offset="45%" stop-color="#ff9018"/>
+              <stop offset="100%" stop-color="#b81e06"/>
+            </radialGradient>
+          </defs>
+          <circle cx="44" cy="44" r="38" fill="rgba(10, 9, 8, 0.85)" stroke="#6d6962" stroke-width="5"/>
+          <circle cx="44" cy="44" r="38" fill="none" stroke="#181614" stroke-width="6" stroke-dasharray="3 11"/>
+          <circle cx="44" cy="44" r="30" fill="#13100d" stroke="rgba(255, 160, 40, 0.45)" stroke-width="1.5"/>
+          <!-- Flame icon -->
+          <path d="M44 19 C49 28, 59 34, 59 48 C59 58, 52 65, 44 65 C35 65, 29 58, 29 48 C29 40, 34 33, 38 29 C38 35, 41 37, 41 37 C40 30, 41 24, 44 19 Z"
+                fill="url(#flameGlow)"/>
+          <path d="M44 37 C48 43, 52 47, 52 54 C52 59, 48 63, 44 63 C39 63, 36 59, 36 54 C36 49, 39 45, 44 37 Z"
+                fill="#ffe98a" opacity="0.88"/>
+        </svg>
+      </div>
+      <span class="heat-mult" id="heat-mult">x5</span>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       4. BOTTOM-LEFT: SHOWCASE, BOUNTY/FINES & ACTION KEY BAR
+       ========================================================= -->
+  <section class="mw-bottom-left" aria-label="Controles de garaje y recompensa">
+    <!-- Clean Horizontal Paint Swatches Strip (Opens on Pintura click) -->
+    <div class="paint-strip" id="paint-strip" hidden aria-label="Selector de pintura">
+      <div class="paint-swatches" id="paint-swatches">
+        <button type="button" class="swatch swatch-factory active" data-paint="factory" title="Fábrica (Original)" aria-label="Pintura original de fábrica"></button>
+        <button type="button" class="swatch swatch-combo" data-paint="pearl-black" style="--body:#f4f6f9; --rim:#141619" title="Blanco Perla" aria-label="Blanco Perla"></button>
+        <button type="button" class="swatch swatch-combo" data-paint="obsidian-bronze" style="--body:#0d0f13; --rim:#b8893a" title="Negro Obsidiana" aria-label="Negro Obsidiana"></button>
+        <button type="button" class="swatch swatch-combo" data-paint="nardo-black" style="--body:#3b4047; --rim:#111317" title="Gris Nardo" aria-label="Gris Nardo"></button>
+        <button type="button" class="swatch swatch-combo" data-paint="cherry-graphite" style="--body:#7a0c18; --rim:#252930" title="Rojo Cereza Oscuro" aria-label="Rojo Cereza Oscuro"></button>
+        <button type="button" class="swatch swatch-combo" data-paint="sapphire-silver" style="--body:#0c2d6b; --rim:#d0d7e0" title="Azul Zafiro" aria-label="Azul Zafiro"></button>
+      </div>
+    </div>
+
+    <!-- [3] SHOWCASE Button -->
+    <button type="button" class="mw-showcase-btn active" id="btn-showcase" aria-pressed="true">
+      <span class="key-badge">3</span>
+      <span class="showcase-text">SHOWCASE</span>
+      <span class="showcase-stripes" aria-hidden="true"></span>
+    </button>
+
+    <!-- Bounty / Fines Due / Infractions Diamond Block -->
+    <div class="mw-bounty-row">
+      <div class="bounty-lines">
+        <div class="bounty-line">
+          <span class="bounty-label">Bounty:</span>
+          <strong class="bounty-val" id="bounty-val">2,693,050</strong>
+        </div>
+        <div class="bounty-line">
+          <span class="bounty-label">Fines Due:</span>
+          <strong class="bounty-val" id="fines-val">2,625</strong>
+        </div>
+      </div>
+
+      <div class="infraction-badge" aria-label="Infracciones acumuladas">
+        <svg viewBox="0 0 38 38" width="32" height="32" aria-hidden="true">
+          <polygon points="19,2 36,19 19,36 2,19" fill="rgba(18,16,12,0.85)" stroke="#d9b76a" stroke-width="2.2"/>
+          <polygon points="19,7 31,19 19,31 7,19" fill="none" stroke="#d9b76a" stroke-width="1" opacity="0.65"/>
+          <path d="M13 13 L25 25 M25 13 L13 25" stroke="#f0d284" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span id="infractions-val">x 2</span>
+      </div>
+    </div>
+
+    <!-- Keycap Action Bar + Direct Headlights (LED) & Paint Buttons -->
+    <div class="mw-keybar">
+      <button type="button" class="mw-key-btn" id="btn-back">
+        <span class="key-badge key-wide">Esc</span>
+        <span>Back</span>
+      </button>
+      <button type="button" class="mw-key-btn" id="btn-cam-cycle">
+        <span class="key-badge">1</span>
+        <span id="cam-cycle-label">Perfil</span>
+      </button>
+
+      <!-- [2] Test Drive Toggle -->
+      <button type="button" class="mw-key-btn mw-td-btn" id="btn-test-drive" aria-pressed="false" title="Iniciar Prueba de Manejo 3D (Tecla 2)">
+        <span class="key-badge">2</span>
+        <span>Test Drive</span>
+      </button>
+
+      <!-- Direct LED Headlights & Brake Lights Toggle -->
+      <button type="button" class="mw-key-btn mw-led-btn" id="lights-toggle" aria-pressed="false" title="Encender / Apagar faros y stops">
+        <svg class="led-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6"/>
+          <path d="M10 22h4"/>
+          <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+        </svg>
+        <span>Faros</span>
+      </button>
+
+      <!-- Dedicated Paint Swatch Strip Toggle -->
+      <button type="button" class="mw-key-btn mw-paint-btn" id="paint-toggle" aria-expanded="false" title="Cambiar color de pintura">
+        <svg class="paint-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2C6.5 2 2 6.2 2 11.4c0 3.2 2.4 5.1 5 5.1h1.7c.9 0 1.6.7 1.6 1.6 0 .4-.1.8-.4 1.1-.3.3-.4.7-.4 1.1 0 .9.7 1.7 1.7 1.7h.8c5.5 0 10-4.2 10-9.6C22 6.2 17.5 2 12 2z"/>
+          <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/>
+          <circle cx="11" cy="7.5" r="1.2" fill="currentColor"/>
+          <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/>
+          <circle cx="16.8" cy="12.5" r="1.2" fill="currentColor"/>
+        </svg>
+        <span>Pintura</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. BOTTOM-RIGHT: TOW TRUCK & IMPOUND STRIKES (NFS:MW 2005)
+       ========================================================= -->
+  <div class="impound-hud" title="Impound Strikes" aria-label="Impound Strikes">
+    <svg class="tow-truck-svg" viewBox="0 0 180 95" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Brazo / Pluma de grúa y cable con gancho -->
+      <path d="M92 52 L28 24 L24 31 L84 62 Z" fill="#e6e6e6"/>
+      <path d="M68 41 L68 58 L84 58" stroke="#e6e6e6" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Polea superior -->
+      <circle cx="25" cy="27" r="5.5" fill="#181818" stroke="#e6e6e6" stroke-width="3.5"/>
+      <!-- Cable y Gancho -->
+      <line x1="22" y1="32" x2="22" y2="54" stroke="#e6e6e6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 54 C22 60, 13 61, 13 67 C13 72, 21 74, 25 69" stroke="#e6e6e6" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+
+      <!-- Plataforma / Carrocería trasera de la grúa -->
+      <path d="M44 58 L112 58 L112 72 L42 72 L42 63 Z" fill="#e6e6e6"/>
+      <!-- Guardabarros traseros -->
+      <path d="M48 72 A15 15 0 0 1 78 72 Z" fill="#111111"/>
+      <path d="M74 72 A15 15 0 0 1 104 72 Z" fill="#111111"/>
+
+      <!-- Cabina delantera pesada estilo camión americano -->
+      <path d="M115 32 L146 32 L158 50 L166 53 L166 72 L115 72 Z" fill="#e6e6e6"/>
+      <!-- Ventana de la cabina -->
+      <path d="M122 37 L143 37 L151 49 L122 49 Z" fill="#141414"/>
+      <!-- Torreta / Sirena sobre el techo -->
+      <rect x="126" y="25" width="12" height="5" rx="1.5" fill="#e6e6e6"/>
+      <!-- Parrilla y defensa delantera -->
+      <rect x="162" y="55" width="6" height="17" rx="1" fill="#cccccc"/>
+      <!-- Guardabarros delantero -->
+      <path d="M126 72 A15 15 0 0 1 156 72 Z" fill="#111111"/>
+
+      <!-- Ruedas (Doble eje trasero + eje delantero) -->
+      <g>
+        <circle cx="63" cy="73" r="11.5" fill="#141414" stroke="#e6e6e6" stroke-width="4"/>
+        <circle cx="63" cy="73" r="3.5" fill="#e6e6e6"/>
+
+        <circle cx="89" cy="73" r="11.5" fill="#141414" stroke="#e6e6e6" stroke-width="4"/>
+        <circle cx="89" cy="73" r="3.5" fill="#e6e6e6"/>
+
+        <circle cx="141" cy="73" r="11.5" fill="#141414" stroke="#e6e6e6" stroke-width="4"/>
+        <circle cx="141" cy="73" r="3.5" fill="#e6e6e6"/>
+      </g>
+    </svg>
+
+    <!-- 3 Cruces gruesas estilo Need for Speed Most Wanted -->
+    <div class="impound-strikes" id="impound-strikes" aria-label="Marcas de embargo">
+      <svg class="strike-x active" viewBox="0 0 40 40">
+        <path d="M6 8 L14 4 L20 14 L27 4 L35 9 L25 20 L35 31 L27 36 L20 26 L13 36 L5 31 L15 20 Z" />
+      </svg>
+      <svg class="strike-x" viewBox="0 0 40 40">
+        <path d="M6 8 L14 4 L20 14 L27 4 L35 9 L25 20 L35 31 L27 36 L20 26 L13 36 L5 31 L15 20 Z" />
+      </svg>
+      <svg class="strike-x" viewBox="0 0 40 40">
+        <path d="M6 8 L14 4 L20 14 L27 4 L35 9 L25 20 L35 31 L27 36 L20 26 L13 36 L5 31 L15 20 Z" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. TEST DRIVE (DYNO) HUD: TELEMETRY, PEDALS & MW TACHOMETER
+       ========================================================= -->
+  <aside class="dyno-telemetry" id="dyno-telemetry" hidden aria-label="Telemetría en vivo del dinamómetro">
+    <div class="dyno-tel-header">
+      <span>DYNO TEST // LIVE TELEMETRY</span>
+    </div>
+    <div class="dyno-tel-grid">
+      <div class="dyno-tel-row">
+        <span>POTENCIA</span>
+        <strong id="td-live-hp">38 HP</strong>
+      </div>
+      <div class="dyno-tel-row">
+        <span>TORQUE</span>
+        <strong id="td-live-tq">62 Nm</strong>
+      </div>
+      <div class="dyno-tel-row">
+        <span>VEL. MÁXIMA</span>
+        <strong id="td-live-top">0 KM/H</strong>
+      </div>
+    </div>
+  </aside>
+
+  <div class="td-controls" id="td-controls" hidden aria-label="Controles de manejo">
+    <div class="td-pedals">
+      <button type="button" class="td-pedal td-brake" id="td-btn-brake">FRENAR <span>S / ↓</span></button>
+      <button type="button" class="td-pedal td-gas" id="td-btn-gas">ACELERAR <span>W / ↑</span></button>
+      <button type="button" class="td-pedal td-nos" id="td-btn-nos">NOS <span>SHIFT / N</span></button>
+    </div>
+    <div class="td-hint">W / ↑ ACELERAR &bull; S / ↓ FRENAR &bull; SHIFT / N NITRO &bull; ESC SALIR DEL DYNO</div>
+  </div>
+
+  <aside class="mw-tachometer" id="mw-tachometer" hidden aria-label="Tacómetro Most Wanted">
+    <svg class="tacho-svg" viewBox="0 0 220 220" width="210" height="210" aria-hidden="true">
+      <defs>
+        <radialGradient id="tachoFace" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1d1b18"/>
+          <stop offset="78%" stop-color="#0f0e0c"/>
+          <stop offset="100%" stop-color="#050504"/>
+        </radialGradient>
+        <linearGradient id="nosGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#0b6dff"/>
+          <stop offset="60%" stop-color="#2ce6ff"/>
+          <stop offset="100%" stop-color="#b8f8ff"/>
+        </linearGradient>
+      </defs>
+      <!-- Outer bezel & dark dial face -->
+      <circle cx="110" cy="110" r="102" fill="url(#tachoFace)" stroke="#5c574d" stroke-width="4"/>
+      <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+
+      <!-- Curved NOS Charge Bar (outer left-bottom arc) -->
+      <path d="M36 160 A88 88 0 0 1 36 60" fill="none" stroke="rgba(44, 230, 255, 0.16)" stroke-width="7" stroke-linecap="round"/>
+      <path id="td-nos-arc" d="M36 160 A88 88 0 0 1 36 60" fill="none" stroke="url(#nosGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="122" stroke-dashoffset="0"/>
+
+      <!-- RPM Scale Track (0 to 9, 240° sweep from 135° to 375°) -->
+      <path d="M53 167 A80 80 0 1 1 187 131" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6"/>
+      <!-- Redline Zone (7 to 9) -->
+      <path d="M168 55 A80 80 0 0 1 187 131" fill="none" stroke="#d91e18" stroke-width="7"/>
+
+      <!-- Scale Numbers 0 - 9 -->
+      <g fill="#e8e2d5" font-family="'Chakra Petch', sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="64" y="160">0</text>
+        <text x="48" y="132">1</text>
+        <text x="47" y="99">2</text>
+        <text x="62" y="70">3</text>
+        <text x="89" y="52">4</text>
+        <text x="122" y="49">5</text>
+        <text x="152" y="61">6</text>
+        <text x="171" y="85" fill="#ff4742">7</text>
+        <text x="177" y="116" fill="#ff4742">8</text>
+        <text x="169" y="146" fill="#ff4742">9</text>
+      </g>
+
+      <!-- Glowing Orange RPM Needle (rotates from -135° at 0 RPM to +105° at 9,000 RPM) -->
+      <g id="td-rpm-needle" transform="rotate(-111 110 110)">
+        <line x1="110" y1="122" x2="110" y2="34" stroke="#ff7a18" stroke-width="4" stroke-linecap="round"/>
+        <line x1="110" y1="122" x2="110" y2="36" stroke="#ffd27a" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="110" cy="110" r="10" fill="#181614" stroke="#ff9628" stroke-width="2.5"/>
+      </g>
+    </svg>
+
+    <div class="tacho-center-info">
+      <div class="tacho-gear-box">
+        <span class="tacho-gear-lbl">GEAR</span>
+        <strong class="tacho-gear-num" id="td-gear">1</strong>
+      </div>
+      <div class="tacho-speed-box">
+        <strong class="tacho-speed-num" id="td-speed">0</strong>
+        <span class="tacho-speed-unit">KM/H</span>
+      </div>
+      <div class="tacho-nos-tag" id="td-nos-tag">NOS</div>
+    </div>
+  </aside>
+
+  <!-- 3D Interactive Hotspots Layer + Inspection HUD + Orbit Ring Label -->
+  <div class="hotspots-layer" id="hotspots-layer" aria-label="Puntos de mejora del vehículo"></div>
+
+  <div class="inspect-hud" id="inspect-hud" hidden aria-live="polite">
+    <div class="inspect-info">
+      <strong class="inspect-title" id="inspect-title">MOTOR 2.0L TURBO I4</strong>
+      <span class="inspect-desc" id="inspect-desc">295 HP &bull; 407 Nm &bull; AWD</span>
+    </div>
+    <button type="button" class="inspect-close" id="inspect-close-btn">&#10005; SALIR DE VISTA</button>
+  </div>
+
+  <div class="orbit-ring-label" id="orbit-ring-label" aria-hidden="true">
+    ARRASTRAR PARA ROTAR // <span>ROTATE</span>
+  </div>
+
+  <!-- Animated GIF Start Cover Screen (#start-screen) -->
+  <section id="start-screen" class="start-screen" role="button" tabindex="0" aria-label="Presiona Enter o haz clic para ingresar al garaje">
+    <img
+      id="start-screen-gif"
+      class="start-screen-gif"
+      src="assets/fondo/portada.gif"
+      alt="BMW M3 GTR — Need for Speed Most Wanted"
+      draggable="false"
+    />
+    <div class="start-screen-vignette" aria-hidden="true"></div>
+
+    <!-- Clean Bottom Enter Prompt -->
+    <div class="start-enter-prompt" id="start-enter-prompt">
+      <span class="start-prompt-line" aria-hidden="true"></span>
+      <span class="start-prompt-text">PRESIONA <kbd>ENTER</kbd> O HAZ CLIC PARA INGRESAR</span>
+      <span class="start-prompt-line" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- Authentic NFS: Most Wanted (2005) Police Siren Loading Screen (#loading-screen) -->
+  <div id="loading-screen" class="mw-loading-screen is-hidden" role="status" aria-live="polite" aria-label="Cargando" aria-hidden="true">
+    <div class="mw-load-band">
+      <div class="mw-load-cluster">
+        <div class="mw-siren-bar" aria-hidden="true">
+          <span class="mw-siren-light light-blue"></span>
+          <span class="mw-siren-light light-white"></span>
+          <span class="mw-siren-light light-red"></span>
+        </div>
+        <div class="mw-load-text">LOADING...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 1: Fullscreen Intro Video Screen (#intro-video-screen, z-index: 10000) -->
+  <div id="intro-video-screen" class="intro-video-screen" aria-label="Video de introducción Need for Speed">
+    <video
+      id="intro-video"
+      class="intro-video"
+      src="assets/sonidos/intro-nfs.mp4"
+      autoplay
+      playsinline
+      preload="auto"
+    ></video>
+
+    <button type="button" id="btn-intro-sound" class="btn-intro-sound" hidden>
+      ACTIVAR SONIDO
+    </button>
+
+    <button type="button" id="btn-skip-video-intro" class="btn-skip-video-intro">
+      OMITIR INTRO <kbd>ESC</kbd>
+    </button>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

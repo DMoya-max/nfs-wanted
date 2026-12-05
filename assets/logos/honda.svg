@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" width="160" height="130">
+  <defs>
+    <linearGradient id="hondaChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#d8dde2"/>
+      <stop offset="100%" stop-color="#8b949e"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Honda emblem frame -->
+  <path d="M34 14 H126 C141 14 148 23 145 39 L136 96 C133 110 124 117 110 117 H50 C36 117 27 110 24 96 L15 39 C12 23 19 14 34 14 Z"
+        fill="none" stroke="url(#hondaChrome)" stroke-width="8.5" stroke-linejoin="round"/>
+  <!-- Stylized Honda H -->
+  <path d="M40 24 H56 L61 62 C62 67 66 70 72 70 H88 C94 70 98 67 99 62 L104 24 H120 L111 106 H96 L98 83 C98 79 95 77 91 77 H69 C65 77 62 79 62 83 L64 106 H49 L40 24 Z"
+        fill="url(#hondaChrome)"/>
+</svg>
