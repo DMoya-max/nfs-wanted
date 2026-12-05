@@ -18,12 +18,42 @@
   </script>
 </head>
 <body class="garage-door-closed">
-  <!-- Fullscreen Garage Background -->
-  <div class="garage-bg" aria-hidden="true"></div>
+  <!-- Fullscreen 16:9 Pixel-Locked Garage Background + Physical Back-Wall BLACKLIST 05 Corkboard -->
+  <div class="garage-bg" id="garage-bg" aria-hidden="true">
+    <div class="garage-stage-frame" id="garage-stage-frame">
+      <div class="garage-wall-img"></div>
+
+      <!-- Physical Back-Wall BLACKLIST 05 Image Board (replaces BLACKLIST 15 on back brick wall) -->
+      <div class="blacklist-board-wall" id="blacklist-board-wall">
+        <img
+          src="assets/blacklist/blacklis-05.jpeg"
+          alt="BLACKLIST 05 — Medellín"
+          class="blacklist-board-wall-img"
+          draggable="false"
+        />
+      </div>
+      <div class="wall-blacklist-tag" id="wall-blacklist-tag" aria-hidden="true">
+        VER BLACKLIST 05 <kbd>CLIC</kbd>
+      </div>
+    </div>
+  </div>
   <div class="mw-vignette" aria-hidden="true"></div>
 
   <!-- 3D Three.js Canvas -->
   <div id="canvas-container"></div>
+
+  <!-- Synced Transparent Hitbox over the Back-Wall BLACKLIST 05 Corkboard -->
+  <div class="garage-hitbox-layer" id="garage-hitbox-layer">
+    <div class="garage-hitbox-frame">
+      <button
+        type="button"
+        id="wall-blacklist-hitbox"
+        class="wall-blacklist-hitbox"
+        aria-label="Acercar pizarra BLACKLIST 05 en la pared del fondo"
+        title="Ver pizarra BLACKLIST 05 (Medellín)"
+      ></button>
+    </div>
+  </div>
 
   <!-- =========================================================
        1. TOP-LEFT: BRAND & VEHICLE SELECTOR (NFS:MW 2005)
@@ -408,6 +438,54 @@
   <div class="orbit-ring-label" id="orbit-ring-label" aria-hidden="true">
     ARRASTRAR PARA ROTAR // <span>ROTATE</span>
   </div>
+
+  <!-- Full-Screen HD BLACKLIST 05 Interactive Image Modal (#blacklist-fullscreen-modal) -->
+  <section
+    id="blacklist-fullscreen-modal"
+    class="blacklist-fullscreen-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="BLACKLIST 05 — Tablero interactivo"
+    hidden
+  >
+    <button type="button" id="blacklist-close-btn" class="bl-fs-close-btn">
+      CERRAR <kbd>ESC</kbd>
+    </button>
+
+    <div class="bl-hd-stage" id="bl-hd-stage">
+      <img
+        id="bl-hd-image"
+        class="bl-hd-image"
+        src="assets/blacklist/blacklis-05.jpeg"
+        alt="BLACKLIST 05 — #01 BMW M3 GTR, #02 Edward, #03 Felipe, #04 Johan, #05 Andrés, #06 Yorman"
+        draggable="false"
+      />
+
+      <!-- 6 Pixel-Aligned Invisible Interactive Card Hotspots (#01 through #06) -->
+      <button type="button" class="bl-card-zone zone-01" data-car-id="bmw" aria-label="#01 BMW M3 GTR — Ver en garaje">
+        <span class="bl-zone-tip">VER BMW M3 GTR EN GARAJE</span>
+      </button>
+      <button type="button" class="bl-card-zone zone-02" data-car-id="porsche" aria-label="#02 Edward — Porsche 911 GT3 RS">
+        <span class="bl-zone-tip">VER PORSCHE 911 GT3 RS</span>
+      </button>
+      <button type="button" class="bl-card-zone zone-03" data-car-id="hellcat" aria-label="#03 Felipe — Dodge Challenger Hellcat">
+        <span class="bl-zone-tip">VER CHALLENGER HELLCAT</span>
+      </button>
+      <button type="button" class="bl-card-zone zone-04" data-car-id="camaro" aria-label="#04 Johan — Chevrolet Camaro ZL1">
+        <span class="bl-zone-tip">VER CAMARO ZL1</span>
+      </button>
+      <button type="button" class="bl-card-zone zone-05" data-car-id="evo" aria-label="#05 Andrés — Mitsubishi Lancer Evo X">
+        <span class="bl-zone-tip">VER LANCER EVO X</span>
+      </button>
+      <button type="button" class="bl-card-zone zone-06" data-car-id="civic" aria-label="#06 Yorman — Honda Civic BTCC">
+        <span class="bl-zone-tip">VER HONDA CIVIC BTCC</span>
+      </button>
+    </div>
+
+    <div class="bl-fs-hint" aria-hidden="true">
+      HAZ CLIC SOBRE CUALQUIER TARJETA PARA CARGAR SU AUTO EN EL GARAJE 3D
+    </div>
+  </section>
 
   <!-- Animated GIF Start Cover Screen (#start-screen) -->
   <section id="start-screen" class="start-screen" role="button" tabindex="0" aria-label="Presiona Enter o haz clic para ingresar al garaje">

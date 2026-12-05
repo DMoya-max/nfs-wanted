@@ -28,15 +28,37 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fullscreen Garage Background */
+/* Fullscreen 16:9 Pixel-Locked Garage Background Stage */
 .garage-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   background-color: #0e0c09;
+}
+
+.garage-stage-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: 67.5% 46.5%;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.62s ease;
+}
+
+.garage-stage-frame.zooming-to-board {
+  transform: translate(-50%, -50%) scale(2.45);
+  filter: brightness(0.72) contrast(1.08);
+}
+
+.garage-wall-img {
+  position: absolute;
+  inset: 0;
   background-image: url("assets/fondo/garaje.jpg");
   background-position: center center;
-  background-size: cover;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   filter: contrast(1.04) saturate(1.02);
 }
@@ -1211,7 +1233,8 @@ body.garage-door-closed .mw-top-right,
 body.garage-door-closed .mw-bottom-left,
 body.garage-door-closed .impound-hud,
 body.garage-door-closed .hotspots-layer,
-body.garage-door-closed .orbit-ring-label {
+body.garage-door-closed .orbit-ring-label,
+body.garage-door-closed .garage-hitbox-layer {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -1597,7 +1620,618 @@ body.garage-door-closed .orbit-ring-label {
   transform: translateY(-1px);
 }
 
+/* =========================================================
+   BLACKLIST 05 — PHYSICAL BACK-WALL CORKBOARD & ZOOMED HD BOARD
+   ========================================================= */
+body.test-drive-mode .garage-hitbox-layer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Physical Back-Wall BLACKLIST 05 Image Board replacing BLACKLIST 15 on back brick wall */
+.blacklist-board-wall {
+  position: absolute;
+  left: 60.1%;
+  top: 38.7%;
+  width: 14.7%;
+  height: 15.8%;
+  overflow: hidden;
+  border: 1.5px solid rgba(26, 20, 14, 0.95);
+  transform: perspective(900px) rotateY(-8deg);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85);
+  filter: brightness(0.88) contrast(1.08) sepia(0.15);
+  transition: box-shadow 0.28s ease, filter 0.28s ease, border-color 0.28s ease;
+}
+
+.blacklist-board-wall.is-hovered {
+  border-color: rgba(255, 194, 78, 0.92);
+  box-shadow: 0 0 22px rgba(255, 175, 50, 0.75), 0 8px 25px rgba(0, 0, 0, 0.85);
+  filter: brightness(1.05) contrast(1.05) sepia(0.04);
+}
+
+.blacklist-board-wall-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Compact HUD Tag beneath the back-wall board on hover */
+.wall-blacklist-tag {
+  position: absolute;
+  left: 67.45%;
+  top: 55.4%;
+  transform: translate(-50%, -4px);
+  padding: 3px 9px;
+  background: rgba(10, 9, 8, 0.9);
+  border: 1px solid rgba(255, 175, 50, 0.68);
+  border-left: 3px solid var(--mw-amber);
+  color: #f8e5b8;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: clamp(0.54rem, 0.72vw, 0.72rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.wall-blacklist-tag kbd {
+  margin-left: 3px;
+  padding: 0 4px;
+  font-style: normal;
+  color: #ffd35c;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 190, 66, 0.5);
+  border-radius: 2px;
+}
+
+.wall-blacklist-tag.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Synced Transparent Hitbox Layer above 3D Canvas for Back-Wall Board Hover & Click */
+.garage-hitbox-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garage-hitbox-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wall-blacklist-hitbox {
+  position: absolute;
+  left: 60.1%;
+  top: 38.7%;
+  width: 14.7%;
+  height: 15.8%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+}
+
+/* Full-Screen HD BLACKLIST 05 Interactive Image Modal (#blacklist-fullscreen-modal) */
+.blacklist-fullscreen-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(5, 5, 6, 0.94);
+  animation: blModalZoomIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blacklist-fullscreen-modal[hidden] {
+  display: none;
+}
+
+.bl-fs-close-btn {
+  position: fixed;
+  top: 20px;
+  right: 26px;
+  z-index: 9992;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(14, 12, 10, 0.92);
+  border: 1px solid rgba(255, 175, 50, 0.65);
+  border-left: 3px solid var(--mw-amber);
+  color: #f6e7c2;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.bl-fs-close-btn kbd {
+  padding: 1px 6px;
+  font-style: normal;
+  font-size: 0.68rem;
+  color: #ffd35c;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 185, 60, 0.5);
+  border-radius: 2px;
+}
+
+.bl-fs-close-btn:hover {
+  background: rgba(244, 183, 40, 0.25);
+  border-color: #ffd870;
+  color: #ffffff;
+}
+
+.bl-hd-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 92vw;
+  max-height: 86vh;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.95),
+    0 0 32px rgba(255, 175, 50, 0.18);
+  border: 2px solid rgba(244, 183, 40, 0.35);
+}
+
+.bl-hd-image {
+  display: block;
+  max-width: 92vw;
+  max-height: 86vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 6 Pixel-Aligned Invisible Interactive Card Hotspots (#01 through #06) */
+.bl-card-zone {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.bl-card-zone:hover,
+.bl-card-zone:focus-visible {
+  border-color: rgba(255, 195, 72, 0.92);
+  background: rgba(255, 185, 55, 0.08);
+  box-shadow:
+    0 0 22px rgba(255, 175, 50, 0.72),
+    inset 0 0 18px rgba(255, 185, 55, 0.22);
+}
+
+.bl-card-zone.zone-01 { left: 38.6%; top: 15.6%; width: 23.4%; height: 27.0%; }
+.bl-card-zone.zone-02 { left: 7.9%;  top: 43.8%; width: 16.5%; height: 42.6%; }
+.bl-card-zone.zone-03 { left: 25.3%; top: 43.8%; width: 16.5%; height: 42.6%; }
+.bl-card-zone.zone-04 { left: 42.6%; top: 43.8%; width: 16.5%; height: 42.6%; }
+.bl-card-zone.zone-05 { left: 60.0%; top: 43.8%; width: 16.5%; height: 42.6%; }
+.bl-card-zone.zone-06 { left: 77.4%; top: 43.8%; width: 16.5%; height: 42.6%; }
+
+.bl-zone-tip {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%) translateY(-4px);
+  padding: 3px 8px;
+  background: rgba(10, 9, 8, 0.94);
+  border: 1px solid rgba(255, 185, 60, 0.75);
+  color: #ffe7a8;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 4;
+}
+
+.bl-card-zone:hover .bl-zone-tip,
+.bl-card-zone:focus-visible .bl-zone-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.bl-fs-hint {
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.18em;
+  color: rgba(235, 215, 168, 0.72);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Legacy modal fallback rules */
+.blacklist-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  overflow-y: auto;
+  padding: 24px 28px 34px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 212, 122, 0.18) 0%, transparent 52%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.1) 0px,
+      rgba(0, 0, 0, 0.1) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(180deg, rgba(42, 34, 24, 0.97) 0%, rgba(22, 18, 13, 0.99) 55%, rgba(12, 10, 8, 0.99) 100%);
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.85);
+  animation: blModalZoomIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blacklist-modal[hidden] {
+  display: none;
+}
+
+@keyframes blModalZoomIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.bl-modal-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bl-modal-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(223, 162, 44, 0.35);
+}
+
+.bl-header-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.22em;
+  color: #b7a687;
+  text-transform: uppercase;
+}
+
+.bl-header-title {
+  margin: 2px 0 0;
+  font-family: "Teko", Impact, sans-serif;
+  font-size: 2.8rem;
+  line-height: 0.88;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f6c95a;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95), 0 0 18px rgba(244, 183, 40, 0.28);
+}
+
+.bl-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(18, 16, 13, 0.9);
+  border: 1px solid rgba(223, 162, 44, 0.55);
+  border-left: 3px solid var(--mw-amber);
+  color: #f4e4bc;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.bl-close-btn kbd {
+  padding: 1px 6px;
+  font-style: normal;
+  font-size: 0.66rem;
+  color: #f6c95a;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(244, 183, 40, 0.45);
+  border-radius: 2px;
+}
+
+.bl-close-btn:hover {
+  background: rgba(223, 162, 44, 0.22);
+  border-color: #ffd35c;
+  color: #ffffff;
+}
+
+/* #01 Undefeated Champion Banner */
+.bl-champion-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 20px;
+  background:
+    linear-gradient(90deg, rgba(223, 162, 44, 0.2) 0%, rgba(18, 15, 11, 0.92) 48%, rgba(12, 11, 9, 0.95) 100%);
+  border: 1px solid rgba(244, 183, 40, 0.65);
+  border-left: 5px solid #f6c95a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78), 0 0 18px rgba(244, 183, 40, 0.18);
+}
+
+.bl-champ-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bl-champ-rank {
+  font-family: "Teko", Impact, sans-serif;
+  font-size: 2.5rem;
+  line-height: 0.85;
+  font-weight: 700;
+  color: #f6c95a;
+  text-shadow: 0 0 14px rgba(244, 183, 40, 0.55);
+}
+
+.bl-champ-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+}
+
+.bl-champ-badge {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #63d7f2;
+  text-transform: uppercase;
+}
+
+.bl-champ-title {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+/* 5-Card Medellín Rivals Grid */
+.bl-rivals-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bl-rival-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(28, 24, 18, 0.96) 0%, rgba(14, 12, 10, 0.98) 100%);
+  border: 1px solid rgba(226, 200, 146, 0.34);
+  border-top: 3px solid var(--mw-amber);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
+  overflow: visible;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bl-rival-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff6c5c, #a41914 70%, #3a0806 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+  z-index: 3;
+}
+
+.bl-rival-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(244, 183, 40, 0.8);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.9), 0 0 18px rgba(244, 183, 40, 0.22);
+}
+
+.bl-rival-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 9px 11px 7px;
+  background: rgba(8, 7, 6, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bl-rival-rank {
+  font-family: "Teko", Impact, sans-serif;
+  font-size: 1.55rem;
+  line-height: 0.85;
+  font-weight: 700;
+  color: #f6c95a;
+}
+
+.bl-rival-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+/* Portrait with Most Wanted Grunge/Sepia Filter + Crossed DEFEATED Stamp */
+.bl-portrait-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
+  overflow: hidden;
+  background: #0c0b0a;
+}
+
+.bl-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: grayscale(100%) sepia(40%) contrast(120%) brightness(92%);
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.bl-rival-card:hover .bl-portrait-img {
+  transform: scale(1.04);
+  filter: grayscale(85%) sepia(32%) contrast(124%) brightness(98%);
+}
+
+.bl-portrait-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.82);
+}
+
+.bl-defeated-stamp {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: 52%;
+  transform: translateY(-50%) rotate(-14deg);
+  padding: 5px 6px;
+  text-align: center;
+  font-family: "Chakra Petch", Impact, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: #ffd8d8;
+  background: rgba(168, 16, 16, 0.86);
+  border-top: 1.5px solid rgba(255, 110, 110, 0.85);
+  border-bottom: 1.5px solid rgba(255, 110, 110, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.bl-rival-body {
+  padding: 10px 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.bl-rival-car {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #63d7f2;
+  text-transform: uppercase;
+}
+
+.bl-rival-zone {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e9c26b;
+  text-transform: uppercase;
+}
+
+.bl-rival-story {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.38;
+  color: #cbc4b6;
+  flex: 1;
+}
+
+.bl-view-car-btn {
+  margin-top: 8px;
+  padding: 8px 10px;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(223, 162, 44, 0.24) 0%, rgba(166, 108, 18, 0.28) 100%);
+  border: 1px solid rgba(244, 183, 40, 0.62);
+  color: #fff3cf;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bl-view-car-btn:hover {
+  background: linear-gradient(180deg, #f4b728 0%, #c98614 100%);
+  border-color: #ffe08a;
+  color: #0b0a08;
+  box-shadow: 0 0 16px rgba(244, 183, 40, 0.5);
+}
+
+.bl-champ-btn {
+  width: auto;
+  margin-top: 0;
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .bl-rivals-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 780px) {
+  .bl-champion-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bl-rivals-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
   .mw-top-center {
     max-width: calc(100vw - 24px);
     top: 126px;

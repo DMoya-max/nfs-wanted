@@ -2828,12 +2828,19 @@ function initBrandDock() {
     );
   }
 
-  // Keyboard shortcuts (Esc/Space/Enter skip intro video; Enter opens garage from portada.gif; ← → switch car, 1/2/3/Esc)
+  // Keyboard shortcuts (Esc/Space/Enter skip intro video; Enter opens garage; Esc closes Blacklist modal; ← → switch car, 1/2/3/Esc)
   window.addEventListener("keydown", (e) => {
     if (isIntroVideoActive) {
       if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
         e.preventDefault();
         finishIntroVideo();
+      }
+      return;
+    }
+    if (isBlacklistModalOpen) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeBlacklistModal();
       }
       return;
     }
@@ -4020,11 +4027,219 @@ function initGarageDoorScreen() {
   );
 }
 
+// =========================================================
+// BLACKLIST 05 — 5 Rivales de Medellín & Pink Slips Board
+// =========================================================
+// Nota: Si necesitas intercambiar qué foto corresponde a Andrés (crespos) o a otro rival,
+// solo cambia `photoBase` (y `photoAlt`) entre rival1..rival5 en las líneas de abajo.
+const BLACKLIST_RIVALS = [
+  {
+    rank: "#02",
+    name: "Edward",
+    carId: "porsche",
+    carName: "Porsche 911 GT3 RS",
+    // Foto asignada a Edward: rival2 (assets/blacklist/rival2.jpeg | fallback: assets/Black List/rival dos)
+    photoBase: "assets/blacklist/rival2",
+    photoAlt: "assets/Black List/rival dos",
+    zone: "El Poblado / Vía Las Palmas",
+    story: "Derrotado en duelo nocturno de subida a Las Palmas (2 vueltas)."
+  },
+  {
+    rank: "#03",
+    name: "Felipe",
+    carId: "hellcat",
+    carName: "Dodge Challenger Hellcat",
+    // Foto asignada a Felipe: rival3 (assets/blacklist/rival3.jpeg | fallback: assets/Black List/rival tres)
+    photoBase: "assets/blacklist/rival3",
+    photoAlt: "assets/Black List/rival tres",
+    zone: "Laureles / Av. Regional",
+    story: "Derrotado en pique clandestino de 1/4 de milla en la Regional."
+  },
+  {
+    rank: "#04",
+    name: "Johan",
+    carId: "camaro",
+    carName: "Chevrolet Camaro ZL1",
+    // Foto asignada a Johan: rival4 (assets/blacklist/rival4.jpeg | fallback: assets/Black List/rival cuatro)
+    photoBase: "assets/blacklist/rival4",
+    photoAlt: "assets/Black List/rival cuatro",
+    zone: "Envigado / Loma del Escobero",
+    story: "Derrotado en sprint técnico de madrugada."
+  },
+  {
+    rank: "#05",
+    name: "Andrés",
+    carId: "evo",
+    carName: "Mitsubishi Lancer Evo X",
+    // Foto asignada a Andrés (crespos): rival1 (assets/blacklist/rival1.jpeg | fallback: assets/Black List/rival uno)
+    photoBase: "assets/blacklist/rival1",
+    photoAlt: "assets/Black List/rival uno",
+    zone: "Buenos Aires / Centro de Medellín",
+    story: "Derrotado en carrera callejera de 3 vueltas por Buenos Aires."
+  },
+  {
+    rank: "#06",
+    name: "Yorman",
+    carId: "civic",
+    carName: "Honda Civic BTCC",
+    // Foto asignada a Yorman: rival5 (assets/blacklist/rival5.jpeg | fallback: assets/Black List/rival cinco)
+    photoBase: "assets/blacklist/rival5",
+    photoAlt: "assets/Black List/rival cinco",
+    zone: "Belén / Aeroparque Juan Pablo II",
+    story: "Derrotado en circuito cerrado nocturno de 3 vueltas."
+  }
+];
+
+let isBlacklistModalOpen = false;
+let blacklistModalEl = null;
+
+// Helper that automatically tests .jpeg, .jpg and .png across both folder naming variants
+function attachRivalPhotoWithFallback(imgEl, primaryBase, altBase) {
+  const exts = [".jpeg", ".jpg", ".png"];
+  const candidates = [];
+  if (primaryBase) exts.forEach((ext) => candidates.push(encodeURI(`${primaryBase}${ext}`)));
+  if (altBase) exts.forEach((ext) => candidates.push(encodeURI(`${altBase}${ext}`)));
+
+  let idx = 0;
+  imgEl.onerror = () => {
+    idx += 1;
+    if (idx < candidates.length) {
+      imgEl.src = candidates[idx];
+    } else {
+      imgEl.onerror = null;
+    }
+  };
+  if (candidates.length > 0) {
+    imgEl.src = candidates[0];
+  }
+}
+
+let blacklistZoomTimer = null;
+
+function openBlacklistModal() {
+  if (!blacklistModalEl || isBlacklistModalOpen || isGarageDoorClosed || isIntroVideoActive) return;
+  isBlacklistModalOpen = true;
+
+  if (blacklistZoomTimer) {
+    clearTimeout(blacklistZoomTimer);
+    blacklistZoomTimer = null;
+  }
+
+  if (isTestDriveMode) exitTestDrive();
+  setPaintStripOpen(false);
+  exitInspectionMode(false);
+  playNavSound();
+
+  // Smooth camera zoom toward the back-wall corkboard + backdrop zoom-in
+  const stageFrameEl = document.getElementById("garage-stage-frame");
+  if (stageFrameEl) {
+    stageFrameEl.classList.add("zooming-to-board");
+  }
+  if (controls) {
+    animateCameraToCoords(
+      new THREE.Vector3(1.15, 1.56, 2.35),
+      new THREE.Vector3(1.45, 1.42, -4.5),
+      560
+    );
+  }
+
+  // Reveal the zoomed-in HD aged corkboard right as the camera arrives at the wall
+  blacklistZoomTimer = setTimeout(() => {
+    blacklistZoomTimer = null;
+    if (isBlacklistModalOpen && blacklistModalEl) {
+      blacklistModalEl.hidden = false;
+    }
+  }, 340);
+}
+
+function closeBlacklistModal(playSfx = true, restoreCamera = true) {
+  if (!blacklistModalEl || !isBlacklistModalOpen) return;
+  isBlacklistModalOpen = false;
+
+  if (blacklistZoomTimer) {
+    clearTimeout(blacklistZoomTimer);
+    blacklistZoomTimer = null;
+  }
+
+  if (playSfx) playNavSound();
+  blacklistModalEl.hidden = true;
+
+  const stageFrameEl = document.getElementById("garage-stage-frame");
+  if (stageFrameEl) {
+    stageFrameEl.classList.remove("zooming-to-board");
+  }
+  if (restoreCamera && controls) {
+    animateCameraToCoords(DEFAULT_CAMERA_POS, DEFAULT_TARGET, 620);
+  }
+}
+
+function jumpToCarFromBlacklist(carId) {
+  const targetIdx = CARS.findIndex((c) => c.id === carId);
+  closeBlacklistModal(false, false);
+  if (targetIdx !== -1) {
+    selectCar(targetIdx, true);
+  } else {
+    resetCameraView();
+  }
+}
+
+function initBlacklistBoard() {
+  const wallBoardEl = document.getElementById("blacklist-board-wall");
+  const wallTagEl = document.getElementById("wall-blacklist-tag");
+  const wallHitboxBtn = document.getElementById("wall-blacklist-hitbox");
+  blacklistModalEl = document.getElementById("blacklist-fullscreen-modal");
+  const closeBtn = document.getElementById("blacklist-close-btn");
+
+  if (!blacklistModalEl) return;
+
+  // Wire the 6 invisible interactive card zones (#01 BMW M3 GTR -> #06 Yorman) over the HD image
+  blacklistModalEl.querySelectorAll(".bl-card-zone").forEach((zoneBtn) => {
+    zoneBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const carId = zoneBtn.dataset.carId;
+      if (carId) {
+        jumpToCarFromBlacklist(carId);
+      }
+    });
+  });
+
+  // Wire synced amber hover glow + "VER BLACKLIST 05 [CLIC]" HUD tag + zoom click on the back-wall board
+  if (wallHitboxBtn) {
+    const setHovered = (hovered) => {
+      if (wallBoardEl) wallBoardEl.classList.toggle("is-hovered", hovered);
+      if (wallTagEl) wallTagEl.classList.toggle("visible", hovered);
+    };
+    wallHitboxBtn.addEventListener("mouseenter", () => setHovered(true));
+    wallHitboxBtn.addEventListener("mouseleave", () => setHovered(false));
+    wallHitboxBtn.addEventListener("focus", () => setHovered(true));
+    wallHitboxBtn.addEventListener("blur", () => setHovered(false));
+    wallHitboxBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setHovered(false);
+      openBlacklistModal();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      closeBlacklistModal(true, true);
+    });
+  }
+
+  // Clicking outside the HD board closes the modal cleanly
+  blacklistModalEl.addEventListener("click", (e) => {
+    if (e.target === blacklistModalEl) {
+      closeBlacklistModal(true, true);
+    }
+  });
+}
+
 // Boot: Stage 1 (intro-nfs.mp4) -> Stage 2 (portada.gif) -> Stage 3 (3D Garage with BMW M3 GTR 01 / 06)
 initGarageDoorScreen();
 initIntroVideoScreen();
 initBrandDock();
 initInteractiveControls();
 initHotspots();
+initBlacklistBoard();
 preloadAudioFiles();
 updateHUD(0);
